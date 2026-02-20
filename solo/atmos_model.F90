@@ -318,6 +318,17 @@ contains
 !-----------------------------------------------------------------------
 
    call fms_memutils_print_memuse_stats('atmos_model_init')
+
+!-----------------------------------------------------------------------
+!   SerialBox Directives for Validation Data Creation
+!$ser init directory='solo_test_data/' prefix='Generator' unique_id=.true.
+!$ser mode write
+!$ser on
+!$ser savepoint SoloDriverInit-SanityCheck
+!$ser data id_init=id_init
+!$ser off
+!-----------------------------------------------------------------------
+
    end subroutine atmos_model_init
 
 !#######################################################################
