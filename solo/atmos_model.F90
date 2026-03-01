@@ -81,16 +81,31 @@ implicit none
                        years, months, days, hours, minutes, seconds, &
                        memuse_interval, atmos_nthreads, use_hyper_thread
 
+!   ----- SerialBox local variables -----
+   !$ser verbatim integer :: save_timestep
+
 !#######################################################################
 
  call fms_init ()
  call atmos_model_init ()
+
+!   ------ SerialBox Initialization / Setup -------
+!$ser init directory='solo_test_data/' prefix='Generator' unique_id=.true.
+!$ser mode write
+!$ser verbatim save_timestep = 4
 
 !   ------ atmosphere integration loop -------
 
     call fms_mpp_clock_begin (id_loop)
 
     do na = 1, num_atmos_calls
+
+       !$ser verbatim if (na == save_timestep) then
+         !$ser on
+       !$ser verbatim else
+         !$ser off
+       !$ser verbatim endif
+       !$ser verbatim print *, 'INFO: Starting timestep ', na
 
        call atmosphere (Time)
 
@@ -321,12 +336,8 @@ contains
 
 !-----------------------------------------------------------------------
 !   SerialBox Directives for Validation Data Creation
-!$ser init directory='solo_test_data/' prefix='Generator' unique_id=.true.
-!$ser mode write
-!$ser on
 !$ser savepoint SoloDriverInit-SanityCheck
 !$ser data id_init=id_init
-!$ser off
 !-----------------------------------------------------------------------
 
    end subroutine atmos_model_init
