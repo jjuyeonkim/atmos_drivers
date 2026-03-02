@@ -84,15 +84,16 @@ implicit none
 !   ----- SerialBox local variables -----
    !$ser verbatim integer :: save_timestep
 
+!   ------ SerialBox Initialization / Setup -------
+   !$ser init directory='solo_test_data/' prefix='Generator' unique_id=.true.
+   !$ser mode write
+   !$ser verbatim save_timestep = 4
+
+
 !#######################################################################
 
  call fms_init ()
  call atmos_model_init ()
-
-!   ------ SerialBox Initialization / Setup -------
-!$ser init directory='solo_test_data/' prefix='Generator' unique_id=.true.
-!$ser mode write
-!$ser verbatim save_timestep = 4
 
 !   ------ atmosphere integration loop -------
 
