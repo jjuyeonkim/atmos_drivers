@@ -25,9 +25,15 @@ program atmos_model
 !
 !-----------------------------------------------------------------------
 
+!$ser verbatim use mpi
+!$ser verbatim use omp_lib
+
 use FMS
 use FMSconstants
 use atmosphere_mod, only: atmosphere_init, atmosphere_end, atmosphere, atmosphere_domain
+
+!$ser verbatim use,intrinsic :: ISO_Fortran_env
+!$ser verbatim USE m_serialize, ONLY: fs_is_serialization_on
 
 implicit none
 
@@ -83,11 +89,17 @@ implicit none
 
 !   ----- SerialBox local variables -----
    !$ser verbatim integer :: save_timestep
+   !$ser verbatim integer :: mpi_rank,ier
+   !$ser verbatim logical :: ser_on
+
 
 !   ------ SerialBox Initialization / Setup -------
-   !$ser init directory='solo_test_data/' prefix='Generator' unique_id=.true.
-   !$ser mode write
    !$ser verbatim save_timestep = 4
+   !$ser verbatim call fms_mpp_init()
+
+   !$ser verbatim  call mpi_comm_rank(MPI_COMM_WORLD, mpi_rank,ier)
+   !$ser init directory='solo_test_data/' prefix='Generator' mpi_rank=mpi_rank unique_id=.true.
+   !$ser mode write
 
 
 !#######################################################################
@@ -103,10 +115,11 @@ implicit none
 
        !$ser verbatim if (na == save_timestep) then
          !$ser on
+         !$ser verbatim print *, 'INFO: SERIALIZATION IS ON. Starting timestep ', na
        !$ser verbatim else
          !$ser off
+         !$ser verbatim print *, 'INFO: SERIALIZATION IS OFF. Starting timestep ', na
        !$ser verbatim endif
-       !$ser verbatim print *, 'INFO: Starting timestep ', na
 
        call atmosphere (Time)
 
@@ -122,6 +135,7 @@ implicit none
 
     call fms_mpp_clock_end (id_loop)
 
+    !$ser cleanup
 !   ------ end of atmospheric time step loop -----
 
  call atmos_model_end
